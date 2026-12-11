@@ -55,12 +55,6 @@ public class TicketBooth {
     // * @throws TicketSoldOutException ブース内のチケットが売り切れだったら
     // * @throws TicketShortMoneyException 買うのに金額が足りなかったら
     // */
-    /**
-     * Buy one-day passport, method for park guest.
-     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
-     * @throws TicketSoldOutException When ticket in booth is sold out.
-     * @throws TicketShortMoneyException When the specified money is short for purchase.
-     */
     // 修正前
     //    public void buyOneDayPassport(Integer handedMoney) {
     //        if (quantity <= 0) {
@@ -94,8 +88,18 @@ public class TicketBooth {
     //        }
     //        return handedMoney - TWO_DAY_PRICE;
     //    }
-
     // 修正後
+    // #1on1: JavaDocについて。Javaのコードに紐づいた正式なコメント。 (2026/12/11)
+    // メソッドとかクラスとかの直上の /** のコメント。
+    // エディター上の補完などで表示されるので、相手に伝わりやすい。
+    // TODO sato javadoc, 戻り値を追加したので @return も追加しましょう by jflute (2026/12/11)
+    // 自分で書くところは日本語でOK。
+    /**
+     * Buy one-day passport, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     */
     public Ticket buyOneDayPassport(Integer handedMoney) {
         // #1on1: いいね、業務の流れがわかりやすく、privateメソッドの粒度がいい感じ (2026/10/23)
         // (粒度がバラバラだと、読みづらくなるので)
@@ -122,6 +126,7 @@ public class TicketBooth {
     public TicketBuyResult buyFourDayPassport(Integer handedMoney) {
         throwIfSoldOut(quantity);
         assertEnoughMoney(handedMoney, FOUR_DAY_PRICE);
+        // TODO sato この4とAdmissionDaysCategoryの4が同じであれば連動させた方が良い by jflute (2026/12/11)
         quantity -= 4;
         calculateSalesProceeds(FOUR_DAY_PRICE);
         TicketBuyResult buyResult =
@@ -139,7 +144,23 @@ public class TicketBooth {
         return buyResult;
     }
 
+    // #1on1: 汎用buyPassport() と buyチケット種別() どっちをメイン？ (2026/12/11)
+    // $buyPassport()をメインに。チケット種別が増えたときに、buyチケット種別()だと大変そう。
+    // そういう意図がしっかりあるのであればGood。意図をどこかコメントに書いておくと良い。
+    // (互換性のためにbuyチケット種別()を残しているのであれば、それもコメントで表現しておきましょう)
+    // TODO sato その意図を、どこかのコメントで書いておきましょう。 by jflute (2026/12/11)
+    // TODO sato 一方で、汎用buyPassport()とbuyチケット種別()で、実装を共有しましょう by jflute (2026/12/11)
+    // 処理が独立していると本当に同じに処理になっているか？の保証がしづらいので。
+    // 入り口だけの違いにしたいところ。
+
     // #1on1: ここもenumをしっかり作って使いこなすのを先に考えてOK。 (2026/11/27)
+    // TODO sato 修行++: 汎用buyPassport()のアキレス腱をどうにか... by jflute (2026/12/11)
+    // e.g. buyPassport(10000, AdmissionDaysCategory.FOUR_DAY, EntryTimeCategory.NIGHT_ONLY)
+    // という存在しないチケット種別を指定することができちゃう。
+    // (今のメソッドインターフェースの仕様だと、間違ったチケット種別を指定できてしまう)
+    // 汎用buyPassport()方式でも、間違った組み合わせを指定できないようにしたいところ。
+    // (実行時のエラーで落とすのではなく、コンパイルレベルで間違ってたら検知されるようにしたい)
+    // hint1: "このif文をなくしたい" の修行と同時に治る(かも)。解決方法に関連が強い。
     public TicketBuyResult buyPassport(Integer handedMoney, AdmissionDaysCategory admissionDaysCategory,
             EntryTimeCategory entryTimeCategory) {
         throwIfSoldOut(quantity);
@@ -151,6 +172,7 @@ public class TicketBooth {
         return buyResult;
     }
 
+    // TODO sato 修行++: このif文をなくしたい by jflute (2026/12/11)
     private int getDisplayPrice(AdmissionDaysCategory admissionDaysCategory, EntryTimeCategory entryTimeCategory) {
         if (admissionDaysCategory == AdmissionDaysCategory.ONE_DAY && entryTimeCategory == EntryTimeCategory.ALL_DAY)
             return ONE_DAY_PRICE;

@@ -100,7 +100,12 @@ public class Ticket {
         //                if (alreadyIn) {
         //                    throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
         //                }
-        // TODO done sato 24時間常に落ちてるので、許された時間帯だったら入れるようにしましょう。 by jflute (2026/11/27)
+        // done sato 24時間常に落ちてるので、許された時間帯だったら入れるようにしましょう。 by jflute (2026/11/27)
+        // #1on1: いいね、非常にわかりやすいメソッド名だから、間違い(違和感)にすぐに気付けた (2026/12/11)
+        // isAvailableNow() で例外を投げているのが違和感。
+        // 使い方が間違っているのか？実装が間違ってるのか？
+        // → 両方だった → なので動作は正常に動いてしまっていた
+        // TODO sato isAvailableNow() の逆で判定しないと意味がおかしい by jflute (2026/12/11)
         if (entryTimeCategory.isAvailableNow()) {
             throw new IllegalStateException("このチケットでは17時まで入園できません");
         }
@@ -110,7 +115,12 @@ public class Ticket {
         // シンプルな仕様時代の曖昧な概念が、仕様追加で区別しないといけなくなった。
         // alreadyIn = true;
 
+        // #1on1: 思考トレーニングとして、使い切った夜のみチケットで昼に入った時... (2026/12/11)
+        // 先に「17時まで入園できません」が出てきて、17時になってからは使い切ってますエラーになる。
+        // エラーの優先順位という考え方もある。
         if (inParkCount == admissionDaysCategory.getAdmissionDays()) {
+            // TODO sato alreadyInが、使い切ってからdoInPark()呼ばれたらtrueになっちゃってる by jflute (2026/12/11)
+            // 使い切ったタイミングでtrueにしないといけない。
             alreadyIn = true;
             throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
         }
@@ -131,6 +141,7 @@ public class Ticket {
     public AdmissionDaysCategory getAdmissionDaysCategory() {
         return admissionDaysCategory;
     }
+
     public EntryTimeCategory getEntryTimeCategory() {
         return entryTimeCategory;
     }
@@ -139,7 +150,7 @@ public class Ticket {
     //        return admissionDaysCategory.getAdmissionDays();
     //    }
     //
-    // TODO done sato isAlreadyIn()のニュアンスを変えずに互換を維持しないといけない by jflute (2026/11/06)
+    // done sato isAlreadyIn()のニュアンスを変えずに互換を維持しないといけない by jflute (2026/11/06)
     // (厳密には、使っている箇所を一つ一つ調べて、どっちのニュアンスで使ってるかを確認する必要がある)
     // ベテランだと、twoDayが仕様追加された瞬間に、なんか危なさそう、って思う。
     // javatryのケーススタディで、今からでもそういうことを意識して業務仕様を解釈できると良い。
