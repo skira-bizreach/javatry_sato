@@ -53,7 +53,7 @@ if (land == new TicketType(...oneDay情報)) { // これはfalse, インスタ�
 //
 // TODO sato 業務で、区分値っぽいものを見つけてみてください。 by jflute (2026/11/27)
 
-public enum TicketType {
+public enum EntryTimeCategory {
     // #1on1: $どちらかというとチケットの種類で分けたかった!?(まだ整理付いていない) (2026/11/27)
     ALL_DAY(LocalTime.of(9, 0)), NIGHT_ONLY(LocalTime.of(17, 0));
 
@@ -61,7 +61,16 @@ public enum TicketType {
     // NIGHT_ONLYのインスタンスだったら 17 が入る。
     private final LocalTime entryAvailableTime;
 
-    TicketType(LocalTime entryAvailableTime) {
+    EntryTimeCategory(LocalTime entryAvailableTime) {
         this.entryAvailableTime = entryAvailableTime;
+    }
+
+    public LocalTime getEntryAvailableTime() {
+        return entryAvailableTime;
+    }
+
+    public boolean isAvailableNow() {
+        LocalTime now = LocalTime.now();
+        return entryAvailableTime.isAfter(now);
     }
 }

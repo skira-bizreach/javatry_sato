@@ -103,7 +103,7 @@ public class TicketBooth {
         assertEnoughMoney(handedMoney, ONE_DAY_PRICE);
         --quantity;
         calculateSalesProceeds(ONE_DAY_PRICE);
-        Ticket oneDayPassport = new Ticket(ONE_DAY_PRICE, 1, TicketType.ALL_DAY);
+        Ticket oneDayPassport = new Ticket(ONE_DAY_PRICE, AdmissionDaysCategory.ONE_DAY, EntryTimeCategory.ALL_DAY);
         return oneDayPassport;
     }
 
@@ -112,7 +112,8 @@ public class TicketBooth {
         assertEnoughMoney(handedMoney, TWO_DAY_PRICE);
         quantity -= 2;
         calculateSalesProceeds(TWO_DAY_PRICE);
-        TicketBuyResult buyResult = new TicketBuyResult(TWO_DAY_PRICE, handedMoney, 2, TicketType.ALL_DAY);
+        TicketBuyResult buyResult =
+                new TicketBuyResult(TWO_DAY_PRICE, handedMoney, AdmissionDaysCategory.TWO_DAY, EntryTimeCategory.ALL_DAY);
         return buyResult;
     }
 
@@ -123,7 +124,8 @@ public class TicketBooth {
         assertEnoughMoney(handedMoney, FOUR_DAY_PRICE);
         quantity -= 4;
         calculateSalesProceeds(FOUR_DAY_PRICE);
-        TicketBuyResult buyResult = new TicketBuyResult(FOUR_DAY_PRICE, handedMoney, 4, TicketType.ALL_DAY);
+        TicketBuyResult buyResult =
+                new TicketBuyResult(FOUR_DAY_PRICE, handedMoney, AdmissionDaysCategory.FOUR_DAY, EntryTimeCategory.ALL_DAY);
         return buyResult;
     }
 
@@ -132,30 +134,34 @@ public class TicketBooth {
         assertEnoughMoney(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE);
         quantity -= 2;
         calculateSalesProceeds(NIGHT_ONLY_TWO_DAY_PRICE);
-        TicketBuyResult buyResult = new TicketBuyResult(NIGHT_ONLY_TWO_DAY_PRICE, handedMoney, 2, TicketType.NIGHT_ONLY);
+        TicketBuyResult buyResult =
+                new TicketBuyResult(NIGHT_ONLY_TWO_DAY_PRICE, handedMoney, AdmissionDaysCategory.TWO_DAY, EntryTimeCategory.NIGHT_ONLY);
         return buyResult;
     }
 
     // #1on1: ここもenumをしっかり作って使いこなすのを先に考えてOK。 (2026/11/27)
-    public TicketBuyResult buyPassport(Integer handedMoney, int maxDays, TicketType ticketType) {
+    public TicketBuyResult buyPassport(Integer handedMoney, AdmissionDaysCategory admissionDaysCategory,
+            EntryTimeCategory entryTimeCategory) {
         throwIfSoldOut(quantity);
-        int ticketPrice;
-        if (maxDays == 1 && ticketType == TicketType.ALL_DAY)
-            ticketPrice = ONE_DAY_PRICE;
-        else if (maxDays == 2 && ticketType == TicketType.ALL_DAY)
-            ticketPrice = TWO_DAY_PRICE;
-        else if (maxDays == 4 && ticketType == TicketType.ALL_DAY)
-            ticketPrice = FOUR_DAY_PRICE;
-        else if (maxDays == 2 && ticketType == TicketType.NIGHT_ONLY)
-            ticketPrice = NIGHT_ONLY_TWO_DAY_PRICE;
-        else
-            throw new IllegalArgumentException("Invalid combination of maxDays and ticketType");
-
+        int ticketPrice = getDisplayPrice(admissionDaysCategory, entryTimeCategory);
         assertEnoughMoney(handedMoney, ticketPrice);
-        quantity -= maxDays;
+        quantity -= admissionDaysCategory.getAdmissionDays();
         calculateSalesProceeds(ticketPrice);
-        TicketBuyResult buyResult = new TicketBuyResult(ticketPrice, handedMoney, maxDays, ticketType);
+        TicketBuyResult buyResult = new TicketBuyResult(ticketPrice, handedMoney, admissionDaysCategory, entryTimeCategory);
         return buyResult;
+    }
+
+    private int getDisplayPrice(AdmissionDaysCategory admissionDaysCategory, EntryTimeCategory entryTimeCategory) {
+        if (admissionDaysCategory == AdmissionDaysCategory.ONE_DAY && entryTimeCategory == EntryTimeCategory.ALL_DAY)
+            return ONE_DAY_PRICE;
+        else if (admissionDaysCategory == AdmissionDaysCategory.TWO_DAY && entryTimeCategory == EntryTimeCategory.ALL_DAY)
+            return TWO_DAY_PRICE;
+        else if (admissionDaysCategory == AdmissionDaysCategory.FOUR_DAY && entryTimeCategory == EntryTimeCategory.ALL_DAY)
+            return FOUR_DAY_PRICE;
+        else if (admissionDaysCategory == AdmissionDaysCategory.TWO_DAY && entryTimeCategory == EntryTimeCategory.NIGHT_ONLY)
+            return NIGHT_ONLY_TWO_DAY_PRICE;
+        else
+            throw new IllegalArgumentException("Invalid combination of maxDays and entryTimeCategory");
     }
 
     // done sato isってメソッド名だと、ほぼほぼbooleanを戻すイメージをしてしまう by jflute (2026/10/23)

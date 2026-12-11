@@ -36,39 +36,39 @@ public class Ticket {
     private final int displayPrice; // written on ticket, park guest can watch this
     private boolean alreadyIn; // true means this ticket is unavailable
     private int inParkCount;
-    private final int maxDays;
-    private final TicketType ticketType;
+    private final AdmissionDaysCategory admissionDaysCategory;
+    private final EntryTimeCategory entryTimeCategory;
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-    public Ticket(int displayPrice) {
-        this.displayPrice = displayPrice;
-        this.inParkCount = 0;
-        this.ticketType = TicketType.ALL_DAY;
-        switch (displayPrice) {
-        case 7400:
-            maxDays = 1;
-            break;
-        case 13200:
-            maxDays = 2;
-            break;
-        case 22400:
-            maxDays = 4;
-            break;
-        default:
-            throw new IllegalArgumentException("登録されていないチケットの値段です" + displayPrice);
-        }
-    }
+    //    public Ticket(int displayPrice) {
+    //        this.displayPrice = displayPrice;
+    //        this.inParkCount = 0;
+    //        this.entryTimeCategory = EntryTimeCategory.ALL_DAY;
+    //        switch (displayPrice) {
+    //        case 7400:
+    //            maxDays = 1;
+    //            break;
+    //        case 13200:
+    //            maxDays = 2;
+    //            break;
+    //        case 22400:
+    //            maxDays = 4;
+    //            break;
+    //        default:
+    //            throw new IllegalArgumentException("登録されていないチケットの値段です" + displayPrice);
+    //        }
+    //    }
 
     // done jflute 次回、ここのConstructorのレビュー一緒に (2026/11/06)
     // #1on1: step5.javaの方で、enumの活用のヒントを出している (2026/11/27)
-    public Ticket(int displayPrice, int maxDays, TicketType ticketType) {
+    public Ticket(int displayPrice, AdmissionDaysCategory admissionDaysCategory, EntryTimeCategory entryTimeCategory) {
         this.displayPrice = displayPrice;
         this.inParkCount = 0;
-        this.maxDays = maxDays;
-        this.ticketType = ticketType;
-        //            if (ticketType == TicketType.NIGHT_ONLY) {
+        this.admissionDaysCategory = admissionDaysCategory;
+        this.entryTimeCategory = entryTimeCategory;
+        //            if (entryTimeCategory == EntryTimeCategory.NIGHT_ONLY) {
         //                switch (displayPrice) {
         //                case 7400:
         //                    maxDays = 2;
@@ -100,17 +100,18 @@ public class Ticket {
         //                if (alreadyIn) {
         //                    throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
         //                }
-        // TODO sato 24時間常に落ちてるので、許された時間帯だったら入れるようにしましょう。 by jflute (2026/11/27)
-        if (ticketType == TicketType.NIGHT_ONLY) {
+        // TODO done sato 24時間常に落ちてるので、許された時間帯だったら入れるようにしましょう。 by jflute (2026/11/27)
+        if (entryTimeCategory.isAvailableNow()) {
             throw new IllegalStateException("このチケットでは17時まで入園できません");
         }
 
         // #1on1: $二つの選択肢があることは理解して、こっちに決めた (2026/11/06)
         // OneDayのみ時代は、「1回入った == 使い切った」だった。
         // シンプルな仕様時代の曖昧な概念が、仕様追加で区別しないといけなくなった。
-        alreadyIn = true;
+        // alreadyIn = true;
 
-        if (inParkCount == maxDays) {
+        if (inParkCount == admissionDaysCategory.getAdmissionDays()) {
+            alreadyIn = true;
             throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
         }
         inParkCount++;
@@ -127,11 +128,18 @@ public class Ticket {
         return inParkCount;
     }
 
-    public int getMaxDays() {
-        return maxDays;
+    public AdmissionDaysCategory getAdmissionDaysCategory() {
+        return admissionDaysCategory;
+    }
+    public EntryTimeCategory getEntryTimeCategory() {
+        return entryTimeCategory;
     }
 
-    // TODO sato isAlreadyIn()のニュアンスを変えずに互換を維持しないといけない by jflute (2026/11/06)
+    //    public int getMaxDays() {
+    //        return admissionDaysCategory.getAdmissionDays();
+    //    }
+    //
+    // TODO done sato isAlreadyIn()のニュアンスを変えずに互換を維持しないといけない by jflute (2026/11/06)
     // (厳密には、使っている箇所を一つ一つ調べて、どっちのニュアンスで使ってるかを確認する必要がある)
     // ベテランだと、twoDayが仕様追加された瞬間に、なんか危なさそう、って思う。
     // javatryのケーススタディで、今からでもそういうことを意識して業務仕様を解釈できると良い。

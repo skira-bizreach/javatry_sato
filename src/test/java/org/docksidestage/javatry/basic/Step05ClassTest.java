@@ -15,10 +15,8 @@
  */
 package org.docksidestage.javatry.basic;
 
-import org.docksidestage.bizfw.basic.buyticket.Ticket;
-import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
+import org.docksidestage.bizfw.basic.buyticket.*;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
-import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult;
 import org.docksidestage.unit.PlainTestCase;
 
 /**
@@ -256,8 +254,11 @@ public class Step05ClassTest extends PlainTestCase {
         // 元々は日数がチケット種別の識別子だったけど、新しい仕様追加でそれが変わってしまった。
         // シンプルな仕様時代の曖昧な概念が、新しい仕様追加で影響出るパターン。
         // 本来、日数の判定と、種別の判定というのは別物。(でもシンプルだったからたまたま一致しちゃってた)
-        // TODO sato 修行++: 他の特殊なtwoDay(Nightなど)が入らないようにifを修正してみましょう by jflute (2026/11/06)
-        if (ticket.getMaxDays() == 2) { // write determination for two-day passport
+        // TODO done sato 修行++: 他の特殊なtwoDay(Nightなど)が入らないようにifを修正してみましょう by jflute (2026/11/06)
+
+        // 入園日数を取る代わりに、2つの種別をそれぞれgetterで取得できるようにした
+        if (ticket.getAdmissionDaysCategory() == AdmissionDaysCategory.TWO_DAY
+                && ticket.getEntryTimeCategory() == EntryTimeCategory.ALL_DAY) { // write determination for two-day passport
             log("two-day passport");
         } else {
             log("other");
@@ -319,6 +320,11 @@ public class Step05ClassTest extends PlainTestCase {
     // TODO sato 修行++: 自動テストが何時に動くかわからないので... by jflute (2026/11/06)
     // 何時に動いても、17時前と17時以降の両方の分岐のテストができるように工夫してみましょう。
 
+    // これだけわからなかった
+    // 今の時間を渡せるようにすればテストを任意の時刻で実行できると思ったけど
+    // doInParkの引数を変えると他に影響が出る
+    // テスト用に別メソッドだけ作るか？と思ったけど、ticketクラスにテスト用のメソッドが一個だけあるのも変だよね
+
     // ===================================================================================
     //                                                                         Bonus Stage
     //                                                                         ===========
@@ -344,6 +350,19 @@ public class Step05ClassTest extends PlainTestCase {
     // javatryとはいえ、業務をシミュレーションしたものなので、業務にフォーカス当てるのは素晴らしい。
     // 入園時間帯種別のenumを綺麗に仕上げてみてください。
     // enumの「サブの役割」をうまく使っていけば問題は解決するんじゃないかと思う。
+
+    // 前回アドバイスいただいた部分から
+    // まず入園時間帯種別のenumを仕上げる、入園時間のgetterを作った
+    // getterと合わせて、時間の判定も、enum側で持たせれば他で判定を書かなくて済むと思ったので定義した
+    // 同様に日数の種別を作る、今の入園時間帯種別のenumのリネームをする
+    // 日数種別は作った
+    // [チケットブースは、選択されたチケットの種類を確認し、お金を受け取って、お金が足りていればそのチケットを発行して渡す、そしてお釣りを返す]
+    // ここで、チケットには入園時間帯種別と、日数種別がそれぞれ紐づく
+    // からチケットクラスのコンストラクタにenumを渡すんだと思うんだけど
+    // でもそれだとコンストラクタに金額しか渡せない制約は変わらないのでは？？
+    // enumでstep06側を変えた（いいのかわからんけど）
+    // でも他はいい感じかも、チケットブースのメソッドをまとめたところの分岐が多いのは気になるが
+    // 入園時間帯種別と、日数種別でチケット金額は一位に決まるけど、それの分岐だもんな、別メソッドに分ければいいのか？
     public void test_class_moreFix_yourRefactoring() {
         // your confirmation code here
     }

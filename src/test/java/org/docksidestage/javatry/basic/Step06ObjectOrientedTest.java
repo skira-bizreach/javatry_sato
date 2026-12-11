@@ -15,6 +15,8 @@
  */
 package org.docksidestage.javatry.basic;
 
+import org.docksidestage.bizfw.basic.buyticket.AdmissionDaysCategory;
+import org.docksidestage.bizfw.basic.buyticket.EntryTimeCategory;
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.objanimal.*;
@@ -131,7 +133,7 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
         // if step05 has been finished, you can use this code by jflute (2019/06/15)
         //Ticket ticket = booth.buyOneDayPassport(10000);
         booth.buyOneDayPassport(10000); // as temporary, remove if you finished step05
-        Ticket ticket = new Ticket(7400); // also here
+        Ticket ticket = new Ticket(7400, AdmissionDaysCategory.ONE_DAY, EntryTimeCategory.ALL_DAY); // also here
 
         // *buyOneDayPassport() has this process:
         //if (quantity <= 0) {

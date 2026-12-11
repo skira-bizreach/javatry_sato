@@ -16,9 +16,10 @@ public class TicketBuyResult {
     // #1on1: どちらかというと、引数の方に良い名前を付けたほうが、呼び出し側が助かる。 (2026/11/06)
     // 一方で、this. を使ってどっちも良い名前にするっていうのが一般的。 
     // done sato 引数名、もう少しわかるような名前にしましょう by jflute (2026/11/06)
-    public TicketBuyResult(int displayPrice, int handedMoney, int maxDays, TicketType ticketType) {
+    public TicketBuyResult(int displayPrice, int handedMoney, AdmissionDaysCategory admissionDaysCategory,
+            EntryTimeCategory entryTimeCategory) {
         change = handedMoney - displayPrice;
-        ticket = new Ticket(displayPrice, maxDays, ticketType);
+        ticket = new Ticket(displayPrice, admissionDaysCategory, entryTimeCategory);
     }
 
     // done sato getChange()と同じように、Ticketの発行はここじゃない方が良いかなと by jflute (2026/10/23)
