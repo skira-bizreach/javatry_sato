@@ -97,18 +97,16 @@ public class Ticket {
     //                                                                             In Park
     //                                                                             =======
     public void doInPark() {
-        //                if (alreadyIn) {
-        //                    throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
-        //                }
         // done sato 24時間常に落ちてるので、許された時間帯だったら入れるようにしましょう。 by jflute (2026/11/27)
         // #1on1: いいね、非常にわかりやすいメソッド名だから、間違い(違和感)にすぐに気付けた (2026/12/11)
         // isAvailableNow() で例外を投げているのが違和感。
         // 使い方が間違っているのか？実装が間違ってるのか？
         // → 両方だった → なので動作は正常に動いてしまっていた
-        // TODO sato isAvailableNow() の逆で判定しないと意味がおかしい by jflute (2026/12/11)
-        if (entryTimeCategory.isAvailableNow()) {
-            throw new IllegalStateException("このチケットでは17時まで入園できません");
-        }
+        // TODO done sato isAvailableNow() の逆で判定しないと意味がおかしい by jflute (2026/12/11)
+        // 両方直しました
+        //        if (!entryTimeCategory.isAvailableNow()) {
+        //            throw new IllegalStateException("このチケットでは17時まで入園できません");
+        //        }
 
         // #1on1: $二つの選択肢があることは理解して、こっちに決めた (2026/11/06)
         // OneDayのみ時代は、「1回入った == 使い切った」だった。
@@ -118,13 +116,29 @@ public class Ticket {
         // #1on1: 思考トレーニングとして、使い切った夜のみチケットで昼に入った時... (2026/12/11)
         // 先に「17時まで入園できません」が出てきて、17時になってからは使い切ってますエラーになる。
         // エラーの優先順位という考え方もある。
+
+        // エラーの優先順位としてはもう使えない→入れない、にしたいけど、入れるかを判定しないと、入れなくてもinParkCountが増えてしまう
+        // あとこれ今思ったけど、9時前にチケット使うとALL_DAYでも入れない
+        // それ自体は正常なんだけどエラーが17時まで、になるよな
+        // そこはいったん直した
+        // エラーの優先順位と、実装の兼ね合いが難しい
+        if (entryTimeCategory == EntryTimeCategory.ALL_DAY && !entryTimeCategory.isAvailableNow()) {
+            throw new IllegalStateException("このチケットでは9時まで入園できません");
+        } else if (entryTimeCategory == EntryTimeCategory.NIGHT_ONLY && !entryTimeCategory.isAvailableNow()) {
+            throw new IllegalStateException("このチケットでは17時まで入園できません");
+        } else {
+            // 先に入園回数を数えて、入園可能日数と同じだったらalreadyInをtrueにする
+            // 入園回数が入園可能日数より多かったらエラーにする、と思ったけど、alreadyInをそのまま判定に使えるなと思ってそうした
+            inParkCount++;
+        }
+
         if (inParkCount == admissionDaysCategory.getAdmissionDays()) {
-            // TODO sato alreadyInが、使い切ってからdoInPark()呼ばれたらtrueになっちゃってる by jflute (2026/12/11)
+            // TODO done sato alreadyInが、使い切ってからdoInPark()呼ばれたらtrueになっちゃってる by jflute (2026/12/11)
             // 使い切ったタイミングでtrueにしないといけない。
             alreadyIn = true;
+        } else if (alreadyIn) {
             throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
         }
-        inParkCount++;
     }
 
     // ===================================================================================

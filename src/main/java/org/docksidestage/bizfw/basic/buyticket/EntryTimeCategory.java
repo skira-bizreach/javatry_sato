@@ -2,6 +2,11 @@ package org.docksidestage.bizfw.basic.buyticket;
 
 import java.time.LocalTime;
 
+/**
+ * 入園可能時間を表すカテゴリ
+ * @author sato
+ */
+
 // #1on1: enumとは？ (2026/11/27)
 // $種類...みたいな
 // 今まではクラス(class/オブジェクト型)とか、intのようなプリミティブ型しか出てこなかったけど...
@@ -53,7 +58,7 @@ if (land == new TicketType(...oneDay情報)) { // これはfalse, インスタ�
 //
 // TODO sato 業務で、区分値っぽいものを見つけてみてください。 by jflute (2026/11/27)
 
-// TODO sato javadocで概要とauthorの追加をしましょう by jflute (2026/12/11)
+// TODO done sato javadocで概要とauthorの追加をしましょう by jflute (2026/12/11)
 // (他のクラスも、クラスjavadocは見直してみてください)
 public enum EntryTimeCategory {
     // #1on1: $どちらかというとチケットの種類で分けたかった!?(まだ整理付いていない) (2026/11/27)
@@ -61,22 +66,25 @@ public enum EntryTimeCategory {
 
     // ALL_DAYのインスタンスだったら 9 が入る。
     // NIGHT_ONLYのインスタンスだったら 17 が入る。
-    // TODO sato entryAvailableBeginingTime みたいな開始のニュアンスを入れた方が直感的 by jflute (2026/12/11)
-    private final LocalTime entryAvailableTime;
+    // TODO done sato entryAvailableBeginingTime みたいな開始のニュアンスを入れた方が直感的 by jflute (2026/12/11)
+    // 開始を入れた名前にしました
+    private final LocalTime entryAvailableBeginingTime;
 
     EntryTimeCategory(LocalTime entryAvailableTime) {
-        this.entryAvailableTime = entryAvailableTime;
+        this.entryAvailableBeginingTime = entryAvailableTime;
     }
 
     public LocalTime getEntryAvailableTime() {
-        return entryAvailableTime;
+        return entryAvailableBeginingTime;
     }
 
     public boolean isAvailableNow() {
         // #1on1: 言葉だけで済ませてはいけない(jflute反省)... (2026/12/11)
         // 17 is after 15 みたいに、一時的に具体例を書き出して考えてみること。
-        // TODO sato 逆判定になっていたので、isUnavailableNow()になっちゃってた by jflute (2026/12/11)
+        // TODO done sato 逆判定になっていたので、isUnavailableNow()になっちゃってた by jflute (2026/12/11)
+        // 利用可能か、を見るので、今の時刻が開始時刻より後ならOK
+        // つまり18 is after 17、みたいになるはず
         LocalTime now = LocalTime.now();
-        return entryAvailableTime.isAfter(now);
+        return now.isAfter(entryAvailableBeginingTime);
     }
 }

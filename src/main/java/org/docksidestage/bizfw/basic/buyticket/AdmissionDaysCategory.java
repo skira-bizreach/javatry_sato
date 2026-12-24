@@ -1,5 +1,10 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
+/**
+ * 入園可能日数を表すカテゴリ
+ * @author sato
+ */
+
 public enum AdmissionDaysCategory {
     ONE_DAY(1), TWO_DAY(2), FOUR_DAY(4);
 

@@ -92,32 +92,33 @@ public class TicketBooth {
     // #1on1: JavaDocについて。Javaのコードに紐づいた正式なコメント。 (2026/12/11)
     // メソッドとかクラスとかの直上の /** のコメント。
     // エディター上の補完などで表示されるので、相手に伝わりやすい。
-    // TODO sato javadoc, 戻り値を追加したので @return も追加しましょう by jflute (2026/12/11)
+    // TODO done sato javadoc, 戻り値を追加したので @return も追加しましょう by jflute (2026/12/11)
     // 自分で書くところは日本語でOK。
     /**
      * Buy one-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
+     * @return 発行したチケットを返す、not null
      */
     public Ticket buyOneDayPassport(Integer handedMoney) {
         // #1on1: いいね、業務の流れがわかりやすく、privateメソッドの粒度がいい感じ (2026/10/23)
         // (粒度がバラバラだと、読みづらくなるので)
         throwIfSoldOut(quantity);
         assertEnoughMoney(handedMoney, ONE_DAY_PRICE);
-        --quantity;
         calculateSalesProceeds(ONE_DAY_PRICE);
         Ticket oneDayPassport = new Ticket(ONE_DAY_PRICE, AdmissionDaysCategory.ONE_DAY, EntryTimeCategory.ALL_DAY);
+        quantity -= oneDayPassport.getAdmissionDaysCategory().getAdmissionDays();
         return oneDayPassport;
     }
 
     public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
         throwIfSoldOut(quantity);
         assertEnoughMoney(handedMoney, TWO_DAY_PRICE);
-        quantity -= 2;
         calculateSalesProceeds(TWO_DAY_PRICE);
         TicketBuyResult buyResult =
                 new TicketBuyResult(TWO_DAY_PRICE, handedMoney, AdmissionDaysCategory.TWO_DAY, EntryTimeCategory.ALL_DAY);
+        quantity -= buyResult.getTicket().getAdmissionDaysCategory().getAdmissionDays();
         return buyResult;
     }
 
@@ -126,21 +127,22 @@ public class TicketBooth {
     public TicketBuyResult buyFourDayPassport(Integer handedMoney) {
         throwIfSoldOut(quantity);
         assertEnoughMoney(handedMoney, FOUR_DAY_PRICE);
-        // TODO sato この4とAdmissionDaysCategoryの4が同じであれば連動させた方が良い by jflute (2026/12/11)
-        quantity -= 4;
+        // TODO done sato この4とAdmissionDaysCategoryの4が同じであれば連動させた方が良い by jflute (2026/12/11)
+        // 他のメソッドも直しました
         calculateSalesProceeds(FOUR_DAY_PRICE);
         TicketBuyResult buyResult =
                 new TicketBuyResult(FOUR_DAY_PRICE, handedMoney, AdmissionDaysCategory.FOUR_DAY, EntryTimeCategory.ALL_DAY);
+        quantity -= buyResult.getTicket().getAdmissionDaysCategory().getAdmissionDays();
         return buyResult;
     }
 
     public TicketBuyResult buyNightOnlyPassport(Integer handedMoney) {
         throwIfSoldOut(quantity);
         assertEnoughMoney(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE);
-        quantity -= 2;
         calculateSalesProceeds(NIGHT_ONLY_TWO_DAY_PRICE);
         TicketBuyResult buyResult =
                 new TicketBuyResult(NIGHT_ONLY_TWO_DAY_PRICE, handedMoney, AdmissionDaysCategory.TWO_DAY, EntryTimeCategory.NIGHT_ONLY);
+        quantity -= buyResult.getTicket().getAdmissionDaysCategory().getAdmissionDays();
         return buyResult;
     }
 
@@ -173,6 +175,9 @@ public class TicketBooth {
     }
 
     // TODO sato 修行++: このif文をなくしたい by jflute (2026/12/11)
+    // なんで今このif文を使っているか？→入園可能日数と入園可能時間の2つの組み合わせでチケットの種類が決まるから
+    // if文以外でどうやって組み合わせを決めるか
+    // ちょっと調べた、recordとかがありそう、配列とかでなんとかなるか？
     private int getDisplayPrice(AdmissionDaysCategory admissionDaysCategory, EntryTimeCategory entryTimeCategory) {
         if (admissionDaysCategory == AdmissionDaysCategory.ONE_DAY && entryTimeCategory == EntryTimeCategory.ALL_DAY)
             return ONE_DAY_PRICE;
