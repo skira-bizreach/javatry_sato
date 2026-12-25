@@ -15,8 +15,12 @@
  */
 package org.docksidestage.javatry.basic;
 
-import org.docksidestage.bizfw.basic.buyticket.*;
+import org.docksidestage.bizfw.basic.buyticket.AdmissionDaysCategory;
+import org.docksidestage.bizfw.basic.buyticket.EntryTimeCategory;
+import org.docksidestage.bizfw.basic.buyticket.Ticket;
+import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
+import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult;
 import org.docksidestage.unit.PlainTestCase;
 
 /**
@@ -254,7 +258,12 @@ public class Step05ClassTest extends PlainTestCase {
         // 元々は日数がチケット種別の識別子だったけど、新しい仕様追加でそれが変わってしまった。
         // シンプルな仕様時代の曖昧な概念が、新しい仕様追加で影響出るパターン。
         // 本来、日数の判定と、種別の判定というのは別物。(でもシンプルだったからたまたま一致しちゃってた)
-        // TODO done sato 修行++: 他の特殊なtwoDay(Nightなど)が入らないようにifを修正してみましょう by jflute (2026/11/06)
+        // done sato 修行++: 他の特殊なtwoDay(Nightなど)が入らないようにifを修正してみましょう by jflute (2026/11/06)
+        // #1on1: Good, night が弾かれるようになっている (2026/12/25)
+        // TODO sato 修行#: 「日数」という軸と「時間帯」という軸があるけど、それ以外の軸が増えても... by jflute (2026/12/25)
+        // ifを修正しなくてもいいような実装にしておきたい。
+        // (バケパチケットとか、食事チケットとか、何か新しい軸(Category)が増えてもifの修正しなくてもいいようにした)
+        // hint1: このとぅどぅの解決で、他のとぅどぅが解決することもあるし...逆もしかり...
 
         // 入園日数を取る代わりに、2つの種別をそれぞれgetterで取得できるようにした
         if (ticket.getAdmissionDaysCategory() == AdmissionDaysCategory.TWO_DAY
@@ -312,7 +321,7 @@ public class Step05ClassTest extends PlainTestCase {
     // 種類が違うってことは何か違うものがある→入園可能時間とかで管理できるか？
     // 入園可能時間でいけそう
     // コンストラクタの形を変えたらstep06でエラーになったので、コメントアウトしました
-    // TODO done sato 後でしっかり既存コード(step6)の辻褄が合うように修正しましょう by jflute (2026/11/06)
+    // done sato 後でしっかり既存コード(step6)の辻褄が合うように修正しましょう by jflute (2026/11/06)
     // 戻しはしたんですけど、これでいいのか？という話ですね
 
     // 17時前に試したらちゃんと入れなかった

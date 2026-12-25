@@ -102,7 +102,7 @@ public class Ticket {
         // isAvailableNow() で例外を投げているのが違和感。
         // 使い方が間違っているのか？実装が間違ってるのか？
         // → 両方だった → なので動作は正常に動いてしまっていた
-        // TODO done sato isAvailableNow() の逆で判定しないと意味がおかしい by jflute (2026/12/11)
+        // done sato isAvailableNow() の逆で判定しないと意味がおかしい by jflute (2026/12/11)
         // 両方直しました
         //        if (!entryTimeCategory.isAvailableNow()) {
         //            throw new IllegalStateException("このチケットでは17時まで入園できません");
@@ -118,10 +118,68 @@ public class Ticket {
         // エラーの優先順位という考え方もある。
 
         // エラーの優先順位としてはもう使えない→入れない、にしたいけど、入れるかを判定しないと、入れなくてもinParkCountが増えてしまう
+        // #1on1: "入れるかを判定しないと" なので、入れるかを判定すればOK (2026/12/25)
+        // (したのとぅどぅと同じ)
+
         // あとこれ今思ったけど、9時前にチケット使うとALL_DAYでも入れない
         // それ自体は正常なんだけどエラーが17時まで、になるよな
         // そこはいったん直した
         // エラーの優先順位と、実装の兼ね合いが難しい
+        // #1on1: 確かに！気づいたのは素晴らしい (2026/12/25)
+
+        // TODO sato isAvailableNow()は必ず呼ばれる、というのであれば... by jflute (2026/12/25)
+        // それがわかるような構造にした方が無難かなと。
+        // その方がエラーメッセージの切り替えのためにCategoryを見てるってのが伝わる。
+        //
+        // e.g. 元のコード
+        //if (entryTimeCategory == EntryTimeCategory.ALL_DAY && !entryTimeCategory.isAvailableNow()) {
+        //    throw new IllegalStateException("このチケットでは9時まで入園できません");
+        //} else if (entryTimeCategory == EntryTimeCategory.NIGHT_ONLY && !entryTimeCategory.isAvailableNow()) {
+        //    throw new IllegalStateException("このチケットでは17時まで入園できません");
+        //} else {
+        //
+        // ↓↓↓
+        //
+        // e.g.
+        //if (!entryTimeCategory.isAvailableNow()) {
+        //    if (entryTimeCategory == EntryTimeCategory.ALL_DAY) {
+        //        throw new IllegalStateException("このチケットでは9時まで入園できません");
+        //    } else if (entryTimeCategory == EntryTimeCategory.NIGHT_ONLY) {
+        //        throw new IllegalStateException("このチケットでは17時まで入園できません");
+        //    }
+        //}
+        // 一方で、throw new IllegalStateExcept... の行も1行に集約できる。
+        // e.g.:
+        //if (!entryTimeCategory.isAvailableNow()) {
+        //    int beginningTime;
+        //    if (entryTimeCategory == EntryTimeCategory.ALL_DAY) {
+        //        beginningTime = 9;
+        //    } else if (entryTimeCategory == EntryTimeCategory.NIGHT_ONLY) {
+        //        beginningTime = 17;
+        //    } else {
+        //        throw new IllegalStateException("Unknown category: " + entryTimeCategory);
+        //    }
+        //    throw new IllegalStateException("このチケットでは" + beginningTime + "時まで入園できません");
+        //}
+        // 一方で一方で、ALL_DAYは9、NIGHT_ONLYは17、ってこの Ticket.java の中でしかわからないことだろうか？
+        // 「ALL_DAYは9、NIGHT_ONLYは17」を決めている人は？どこか別のところ決まってないか？
+        // e.g.
+        //if (!entryTimeCategory.isAvailableNow()) {
+        //    int beginningTime = entryTimeCategory.getEntryAvailableTime().getHour();
+        //    throw new IllegalStateException("このチケットでは" + beginningTime + "時まで入園できません");
+        //}
+        // $もし開く時間が変わっても、呼び出し側のプログラムに修正は要らない
+        // Ticket側が、Categoryの詳細に依存せずに、最低限やってほしいことだけお願いすることができている。
+        // (「入れますか？」ってのと「何時からでしたっけ？」ってのをCategoryに聞くだけ)
+        // ↑こういう抽象化のプログラミングをぼくらはやりたい。
+        //
+        // _/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+        // こういう感じで、段階的にリファクタリングしていって、最終形を見つけていく、
+        // っていう思考プロセスが大事。いったん目の前の踊り場を見つけていくことが大事。
+        // 踊り場の繰り返しで最終形に辿り着く。
+        // _/_/_/_/_/_/_/_/
+        // TODO jflute 9:30とかに定義された場合も例外メッセージの日本語が変にならないように (2026/12/25)
+
         if (entryTimeCategory == EntryTimeCategory.ALL_DAY && !entryTimeCategory.isAvailableNow()) {
             throw new IllegalStateException("このチケットでは9時まで入園できません");
         } else if (entryTimeCategory == EntryTimeCategory.NIGHT_ONLY && !entryTimeCategory.isAvailableNow()) {
@@ -132,8 +190,15 @@ public class Ticket {
             inParkCount++;
         }
 
+        // TODO sato 使い切ってからのinのたびにcountされるのが処理的に無駄ではある by jflute (2026/12/25)
+        // countしなくても落とすことはできるはず。
+        // inParkCountが、「入ろうとした回数」なのか？「入れた回数(入った回数)」なのか？
+        // 今だと入ろうとした回数になっていて、入れた回数をロスしちゃってるとも言える。
+        // 入れた回数は論理的には、AdmissionDaysと一致するので残ってなくてもいいものだけど...
+        // 使い終わったチケットとして保持してる情報もれっきとしたデータベースと言える。
+        // ($もともと増えちゃうのはどうにかしようとしていたが、チェックの兼ね合いで考えている)
         if (inParkCount == admissionDaysCategory.getAdmissionDays()) {
-            // TODO done sato alreadyInが、使い切ってからdoInPark()呼ばれたらtrueになっちゃってる by jflute (2026/12/11)
+            // done sato alreadyInが、使い切ってからdoInPark()呼ばれたらtrueになっちゃってる by jflute (2026/12/11)
             // 使い切ったタイミングでtrueにしないといけない。
             alreadyIn = true;
         } else if (alreadyIn) {

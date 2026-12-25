@@ -92,14 +92,14 @@ public class TicketBooth {
     // #1on1: JavaDocについて。Javaのコードに紐づいた正式なコメント。 (2026/12/11)
     // メソッドとかクラスとかの直上の /** のコメント。
     // エディター上の補完などで表示されるので、相手に伝わりやすい。
-    // TODO done sato javadoc, 戻り値を追加したので @return も追加しましょう by jflute (2026/12/11)
+    // done sato javadoc, 戻り値を追加したので @return も追加しましょう by jflute (2026/12/11)
     // 自分で書くところは日本語でOK。
     /**
      * Buy one-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @return 発行したチケットを返す、not null
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
-     * @return 発行したチケットを返す、not null
      */
     public Ticket buyOneDayPassport(Integer handedMoney) {
         // #1on1: いいね、業務の流れがわかりやすく、privateメソッドの粒度がいい感じ (2026/10/23)
@@ -127,8 +127,11 @@ public class TicketBooth {
     public TicketBuyResult buyFourDayPassport(Integer handedMoney) {
         throwIfSoldOut(quantity);
         assertEnoughMoney(handedMoney, FOUR_DAY_PRICE);
-        // TODO done sato この4とAdmissionDaysCategoryの4が同じであれば連動させた方が良い by jflute (2026/12/11)
+        // done sato この4とAdmissionDaysCategoryの4が同じであれば連動させた方が良い by jflute (2026/12/11)
         // 他のメソッドも直しました
+        // TODO sato AdmissionDaysCategoryはこのメソッド内ですでに持ってるものなので... by jflute (2026/12/25)
+        // それを使って getAdmissionDays() した方が素直かも。
+        // e.g. AdmissionDaysCategory category = AdmissionDaysCategory.FOUR_DAY
         calculateSalesProceeds(FOUR_DAY_PRICE);
         TicketBuyResult buyResult =
                 new TicketBuyResult(FOUR_DAY_PRICE, handedMoney, AdmissionDaysCategory.FOUR_DAY, EntryTimeCategory.ALL_DAY);

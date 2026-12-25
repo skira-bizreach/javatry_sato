@@ -2,11 +2,6 @@ package org.docksidestage.bizfw.basic.buyticket;
 
 import java.time.LocalTime;
 
-/**
- * 入園可能時間を表すカテゴリ
- * @author sato
- */
-
 // #1on1: enumとは？ (2026/11/27)
 // $種類...みたいな
 // 今まではクラス(class/オブジェクト型)とか、intのようなプリミティブ型しか出てこなかったけど...
@@ -56,17 +51,24 @@ if (land == new TicketType(...oneDay情報)) { // これはfalse, インスタ�
 // o サブの役割: 要素ごとに参照データを持たせる e.g. { ALL_DAY(9), NIGHT_ONLY(17) }
 //             (データを運ぶ箱の役割にもなる)
 //
-// TODO sato 業務で、区分値っぽいものを見つけてみてください。 by jflute (2026/11/27)
+// done sato 業務で、区分値っぽいものを見つけてみてください。 by jflute (2026/11/27)
+// $(xx)状態
+// ズバリそれ。AとかBとかで、10万件のデータを区分けしている。
+// データを管理する重要な情報。
 
-// TODO done sato javadocで概要とauthorの追加をしましょう by jflute (2026/12/11)
+// done sato javadocで概要とauthorの追加をしましょう by jflute (2026/12/11)
 // (他のクラスも、クラスjavadocは見直してみてください)
+/**
+ * 入園可能時間を表すカテゴリ
+ * @author sato
+ */
 public enum EntryTimeCategory {
     // #1on1: $どちらかというとチケットの種類で分けたかった!?(まだ整理付いていない) (2026/11/27)
     ALL_DAY(LocalTime.of(9, 0)), NIGHT_ONLY(LocalTime.of(17, 0));
 
     // ALL_DAYのインスタンスだったら 9 が入る。
     // NIGHT_ONLYのインスタンスだったら 17 が入る。
-    // TODO done sato entryAvailableBeginingTime みたいな開始のニュアンスを入れた方が直感的 by jflute (2026/12/11)
+    // done sato entryAvailableBeginingTime みたいな開始のニュアンスを入れた方が直感的 by jflute (2026/12/11)
     // 開始を入れた名前にしました
     private final LocalTime entryAvailableBeginingTime;
 
@@ -74,6 +76,7 @@ public enum EntryTimeCategory {
         this.entryAvailableBeginingTime = entryAvailableTime;
     }
 
+    // TODO sato メソッド名に Begining が入ってない by jflute (2026/12/25)
     public LocalTime getEntryAvailableTime() {
         return entryAvailableBeginingTime;
     }
@@ -81,9 +84,10 @@ public enum EntryTimeCategory {
     public boolean isAvailableNow() {
         // #1on1: 言葉だけで済ませてはいけない(jflute反省)... (2026/12/11)
         // 17 is after 15 みたいに、一時的に具体例を書き出して考えてみること。
-        // TODO done sato 逆判定になっていたので、isUnavailableNow()になっちゃってた by jflute (2026/12/11)
+        // done sato 逆判定になっていたので、isUnavailableNow()になっちゃってた by jflute (2026/12/11)
         // 利用可能か、を見るので、今の時刻が開始時刻より後ならOK
         // つまり18 is after 17、みたいになるはず
+        // TODO sato 17時ぴったりが入れない、17時01分にならない入れない。 by jflute (2026/12/25)
         LocalTime now = LocalTime.now();
         return now.isAfter(entryAvailableBeginingTime);
     }
